@@ -1,0 +1,10 @@
+.etiqueta-servico {
+    display: inline-block;
+    background-color: #f8f9fa;
+    color: #555;
+    padding: 6px 10px;
+    margin: 0 8px 8px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}

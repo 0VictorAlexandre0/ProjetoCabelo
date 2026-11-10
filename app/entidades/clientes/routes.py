@@ -11,6 +11,7 @@ clientes = Blueprint("clientes", __name__)
 @login_required
 def listar_clientes():
     busca = request.args.get("busca", "").strip()
+    erro = request.args.get("erro")
 
     consulta = Clientes.query
 
@@ -24,7 +25,8 @@ def listar_clientes():
     return render_template(
         "clientes/index.html",
         clientes = clientes,
-        busca=busca
+        busca=busca,
+        erro=erro
     )
 
 @clientes.route("/clientes/novo", methods=["GET", "POST"])
@@ -76,9 +78,11 @@ def excluir_cliente(id):
     ).first()
 
     if agendamentos:
-        return(
-            "Não é possível excluir este cliente, pois ele possui "
-            "agendamentos vinculados.", 400
+        return redirect(
+            url_for(
+                "clientes.listar_clientes",
+                erro="Não é possível excluir este cliente, pois ele possui agendamentos vinculados."
+            )
         )
 
     db.session.delete(cliente)

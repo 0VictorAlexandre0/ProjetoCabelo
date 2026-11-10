@@ -10,6 +10,7 @@ servicos = Blueprint("servicos", __name__)
 @login_required
 def listar_servicos():
     busca = request.args.get("busca", "").strip()
+    erro = request.args.get("erro")
 
     consulta = Servicos.query
 
@@ -20,7 +21,7 @@ def listar_servicos():
 
     servicos = consulta.all()
 
-    return render_template("servicos/index.html", servicos=servicos, busca=busca)
+    return render_template("servicos/index.html", servicos=servicos, busca=busca, erro=erro)
 
 
 @servicos.route("/servicos/novo", methods=["GET", "POST"])
@@ -66,10 +67,11 @@ def excluir_servico(id):
     agendamentos = Agendamentos.query.filter_by(servicos_id=servico.id).first()
 
     if agendamentos:
-        return(
-            "Não é possível excluir este serviço, "
-            "pois ele possui agendamentos vinculados.",
-            400
+        return redirect(
+            url_for(
+                "servicos.listar_servicos",
+                erro="Não é possível excluir este serviço, pois ele possui agendamentos vinculados."
+            )
         )
     
     db.session.delete(servico)

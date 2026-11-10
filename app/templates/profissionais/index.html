@@ -8,6 +8,12 @@ Profissionais
 
 <h2>Profissionais</h2>
 
+{% if erro %}
+    <div class="alert alert-danger" role="alert">
+        {{ erro }}
+    </div>
+{% endif %}
+
 <form method="GET" action="{{url_for('profissionais.listar_profissionais')}}">
     <label for="busca">Pesquisar profissional por nome:</label>
 

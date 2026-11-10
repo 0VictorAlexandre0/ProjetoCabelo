@@ -8,6 +8,12 @@ Serviços
 
 <h2>Serviços</h2>
 
+{% if erro %}
+    <div class="alert alert-danger" role="alert">
+        {{ erro }}
+    </div>
+{% endif %}
+
 <form method="GET" action="{{url_for('servicos.listar_servicos')}}">
     <label for="busca">Pesquisar serviço por nome:</label>
 

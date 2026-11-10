@@ -64,6 +64,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function validarAgendamento() {
+        if (campoData.closest("fieldset")?.disabled) return true;
+        
         const agora = new Date();
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);

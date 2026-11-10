@@ -10,6 +10,7 @@ from app.entidades.servicos.model import Servicos
 
 agendamentos = Blueprint("agendamentos", __name__)
 
+
 @agendamentos.route("/agendamentos/profissionais/<int:servico_id>")
 @login_required
 def profissionais_por_servico(servico_id):
@@ -74,21 +75,20 @@ def novo_agendamento():
         except (ValueError, TypeError):
             data_agendamento = None
 
-        status_agendamento = next((status for status in StatusAgendamento if status.name == status_informado), None)
+        status_agendamento = next(
+            (status for status in StatusAgendamento if status.name == status_informado),
+            None
+        )
 
         if not cliente or not profissional or not servico:
-            return(
-                "Selecione um cliente, profissional e serviço válidos", 400
-            )
-        
+            return "Selecione um cliente, profissional e serviço válidos", 400
+
         if servico not in profissional.servicos:
             return "O profissional selecionado não realiza este serviço.", 400
-        
+
         if not data_agendamento or not hora_informada or not status_agendamento:
-            return(
-                "Informe uma data, hora e status válidos", 400
-            )
-        
+            return "Informe uma data, hora e status válidos", 400
+
         try:
             hora_agendamento = time.fromisoformat(hora_informada)
         except (ValueError, TypeError):
@@ -99,27 +99,27 @@ def novo_agendamento():
 
         if datetime.combine(data_agendamento, hora_agendamento) <= datetime.now():
             return "Não é possível agendar em um horário que já passou.", 400
-        
+
         novo = Agendamentos(
-            clientes_id = cliente.id,
-            profissionais_id = profissional.id,
-            servicos_id = servico.id,
-            data = data_agendamento,
-            hora = hora_agendamento,
-            status = status_agendamento
+            clientes_id=cliente.id,
+            profissionais_id=profissional.id,
+            servicos_id=servico.id,
+            data=data_agendamento,
+            hora=hora_agendamento,
+            status=status_agendamento
         )
 
         db.session.add(novo)
         db.session.commit()
 
         return redirect(url_for("agendamentos.listar_agendamentos"))
-    
+
     return render_template(
         "agendamentos/novo.html",
-        clientes = clientes,
-        profissionais = profissionais,
-        servicos = servicos,
-        status_agendamentos = StatusAgendamento,
+        clientes=clientes,
+        profissionais=profissionais,
+        servicos=servicos,
+        status_agendamentos=StatusAgendamento,
         hoje=date.today().isoformat()
     )
 
@@ -174,7 +174,7 @@ def editar_agendamento(id):
 
         if not cliente or not profissional or not servico:
             return "Selecione dados válidos para o agendamento.", 400
-        
+
         if servico not in profissional.servicos:
             return "O profissional selecionado não realiza este serviço.", 400
 
@@ -187,6 +187,7 @@ def editar_agendamento(id):
                 servicos=servicos,
                 status_agendamentos=StatusAgendamento,
                 hoje=date.today(),
+                agora=datetime.now().strftime("%H:%M"),
                 erro_data="Não é possível alterar o agendamento para uma data passada."
             )
 
@@ -199,6 +200,7 @@ def editar_agendamento(id):
                 servicos=servicos,
                 status_agendamentos=StatusAgendamento,
                 hoje=date.today(),
+                agora=datetime.now().strftime("%H:%M"),
                 erro_hora="Não é possível alterar o agendamento para um horário que já passou."
             )
 
@@ -220,7 +222,8 @@ def editar_agendamento(id):
         profissionais=profissionais,
         servicos=servicos,
         status_agendamentos=StatusAgendamento,
-        hoje=date.today()
+        hoje=date.today(),
+        agora=datetime.now().strftime("%H:%M")
     )
 
 

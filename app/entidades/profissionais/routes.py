@@ -11,6 +11,7 @@ profissionais = Blueprint('profissionais', __name__)
 @login_required
 def listar_profissionais():
     busca = request.args.get("busca", "").strip()
+    erro = request.args.get("erro")
 
     consulta = Profissionais.query
 
@@ -24,7 +25,8 @@ def listar_profissionais():
     return render_template(
         'profissionais/index.html',
         profissionais=profissionais,
-        busca=busca
+        busca=busca,
+        erro=erro
     )
 
 
@@ -108,9 +110,11 @@ def excluir_profissional(id):
     ).first()
 
     if agendamentos:
-        return (
-            "Não é possível excluir este profissional, "
-            "pois ele possui agendamentos vinculados.", 400
+        return redirect(
+            url_for(
+                "profissionais.listar_profissionais",
+                erro="Não é possível excluir este profissional, pois ele possui agendamentos vinculados."
+            )
         )
 
     db.session.delete(profissional)

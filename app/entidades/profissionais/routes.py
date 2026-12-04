@@ -37,6 +37,7 @@ def novo_profissional():
 
     if request.method == "POST":
         ids_servicos = request.form.getlist("servicos")
+        ids_servicos = [int(id) for id in ids_servicos]
 
         if not ids_servicos:
             return render_template(
@@ -73,6 +74,7 @@ def editar_profissional(id):
 
     if request.method == "POST":
         ids_servicos = request.form.getlist("servicos")
+        ids_servicos = [int(id) for id in ids_servicos]
 
         if not ids_servicos:
             return render_template(

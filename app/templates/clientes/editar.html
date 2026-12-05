@@ -5,21 +5,25 @@
 {% block conteudo %}
 <h2>Editar Cliente</h2>
 
+{% if erro %}
+    <p style="color: red;">{{ erro }}</p>
+{% endif %}
+
 <form method="POST" action="{{ url_for('clientes.editar_cliente', id=cliente.id)}}">
 
     <div>
         <label for="nome">Nome:</label>
-        <input type="text" name="nome" id="nome" maxlength="100" value="{{cliente.nome}}" required>
+        <input type="text" name="nome" id="nome" maxlength="100" value="{{nome if nome is defined else cliente.nome}}" required>
     </div>
 
     <div>
         <label for="telefone">Telefone:</label>
-        <input type="text" name="telefone" id="telefone" maxlength="20" value="{{cliente.telefone}}" required>
+        <input type="text" name="telefone" id="telefone" maxlength="20" value="{{telefone if telefone is defined else cliente.telefone}}" required>
     </div>
 
     <div>
         <label for="email">E-mail:</label>
-        <input type="email" name="email" id="email" maxlength="100" value="{{cliente.email or ''}}">
+        <input type="email" name="email" id="email" maxlength="100" value="{{email if email is defined else (cliente.email or '')}}">
     </div>
 
     <button type="submit">Salvar Alterações</button>

@@ -1,4 +1,4 @@
-from datetime import date, time, datetime
+from datetime import date, time, datetime, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, jsonify
 from flask_login import login_required
 
@@ -9,6 +9,51 @@ from app.entidades.profissionais.model import Profissionais
 from app.entidades.servicos.model import Servicos
 
 agendamentos = Blueprint("agendamentos", __name__)
+
+def validar_horario(profissional_id, data_agendamento, hora_agendamento, duracao, status_agendamento, agendamento_id=None):
+
+    inicio_novo = datetime.combine(data_agendamento, hora_agendamento)
+    fim_novo = inicio_novo + timedelta(minutes=duracao)
+
+    abertura = datetime.combine(data_agendamento, time(8, 0))
+    fechamento = datetime.combine(data_agendamento, time(19, 0))
+
+    if inicio_novo < abertura or fim_novo > fechamento:
+        return "O agendamento deve ocorrer entre 08:00 e 19:00."
+
+    if status_agendamento == StatusAgendamento.CANCELADO:
+        return None 
+
+    agendamentos_existentes = (
+        db.session.query(Agendamentos, Servicos.duracao)
+        .join(Servicos, Agendamentos.servicos_id == Servicos.id)
+        .filter(
+            Agendamentos.profissionais_id == profissional_id,
+            Agendamentos.data == data_agendamento,
+            Agendamentos.status != StatusAgendamento.CANCELADO
+        )
+    )
+
+    if agendamento_id is not None:
+        agendamentos_existentes = agendamentos_existentes.filter(
+            Agendamentos.id != agendamento_id
+        )
+
+    for agendamento_existente, duracao_existente in agendamentos_existentes.all():
+
+        inicio_existente = datetime.combine(
+            agendamento_existente.data,
+            agendamento_existente.hora
+        )
+
+        fim_existente = inicio_existente + timedelta(
+            minutes=duracao_existente
+        )
+
+        if inicio_novo < fim_existente and fim_novo > inicio_existente:
+            return "O profissional já possui um agendamento nesse horário."
+
+    return None
 
 
 @agendamentos.route("/agendamentos/profissionais/<int:servico_id>")
@@ -99,6 +144,17 @@ def novo_agendamento():
 
         if datetime.combine(data_agendamento, hora_agendamento) <= datetime.now():
             return "Não é possível agendar em um horário que já passou.", 400
+
+        erro_horario = validar_horario(
+            profissional.id,
+            data_agendamento,
+            hora_agendamento,
+            servico.duracao,
+            status_agendamento
+        )
+
+        if erro_horario:
+            return erro_horario, 400
 
         novo = Agendamentos(
             clientes_id=cliente.id,
@@ -203,7 +259,29 @@ def editar_agendamento(id):
                 agora=datetime.now().strftime("%H:%M"),
                 erro_hora="Não é possível alterar o agendamento para um horário que já passou."
             )
+        
+        erro_horario = validar_horario(
+            profissional.id,
+            data_agendamento,
+            hora_agendamento,
+            servico.duracao,
+            status_agendamento,
+            agendamento.id
+        )
 
+        if erro_horario:
+            return render_template(
+                "agendamentos/editar.html",
+                agendamento=agendamento,
+                clientes=clientes,
+                profissionais=profissionais,
+                servicos=servicos,
+                status_agendamentos=StatusAgendamento,
+                hoje=date.today(),
+                agora=datetime.now().strftime("%H:%M"),
+                erro_hora=erro_horario
+            )
+        
         agendamento.clientes_id = cliente.id
         agendamento.profissionais_id = profissional.id
         agendamento.servicos_id = servico.id

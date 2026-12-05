@@ -20,7 +20,9 @@
             <select name="servicos_id" id="servicos_id" class="form-select" required>
                 <option value="">Selecione um serviço</option>
                 {% for servico in servicos %}
-                    <option value="{{servico.id}}">{{servico.nome}} - {{servico.duracao}} min</option>
+                    <option value="{{servico.id}}" data-duracao="{{servico.duracao}}">
+                        {{servico.nome}} - {{servico.duracao}} min
+                    </option>
                 {% endfor %}
             </select>
         </div>

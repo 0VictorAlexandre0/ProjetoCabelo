@@ -21,11 +21,11 @@
             <div class="mb-3">
                 <label for="servicos_id" class="form-label">Serviço</label>
                 <select name="servicos_id" id="servicos_id" class="form-select" required>
-                    {% for servico in servicos %}
-                        <option value="{{servico.id}}" {% if servico.id == agendamento.servicos_id %}selected{% endif %}>
-                            {{servico.nome}}
-                        </option>
-                    {% endfor %}
+                {% for servico in servicos %}
+                    <option value="{{servico.id}}" data-duracao="{{servico.duracao}}" {% if servico.id == agendamento.servicos_id %}selected{% endif %}>
+                        {{servico.nome}} - {{servico.duracao}} min
+                    </option>
+                {% endfor %}
                 </select>
             </div>
 

@@ -7,7 +7,44 @@ document.addEventListener("DOMContentLoaded", function () {
     const campoServico = document.getElementById("servicos_id");
     const campoProfissional = document.getElementById("profissionais_id");
 
+    function atualizarHorarios() {
+    const opcaoSelecionada = campoServico.selectedOptions[0];
+
+    if (!opcaoSelecionada || !opcaoSelecionada.dataset.duracao) {
+        campoHora.innerHTML =
+            '<option value="">Selecione um serviço primeiro</option>';
+        return;
+    }
+
+    const duracao = Number(opcaoSelecionada.dataset.duracao);
+
+    const abertura = 8 * 60;
+    const fechamento = 19 * 60;
+
+    const ultimoHorario = fechamento - duracao;
+
+    campoHora.innerHTML = "";
+
+    for (let minutos = abertura; minutos <= ultimoHorario; minutos += 5) {
+        const hora = String(Math.floor(minutos / 60)).padStart(2, "0");
+        const minuto = String(minutos % 60).padStart(2, "0");
+
+        const horario = `${hora}:${minuto}`;
+
+        const opcao = document.createElement("option");
+        opcao.value = horario;
+        opcao.textContent = horario;
+
+        if (horario === horarioAtual) {
+            opcao.selected = true;
+        }
+
+        campoHora.appendChild(opcao);
+    }
+}
+
     if (!formulario || !campoData || !campoHora) return;
+    const horarioAtual = campoHora.value;
 
     if (campoServico && campoProfissional) {
         const profissionalAtual = campoProfissional.value;
@@ -56,10 +93,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         campoServico.addEventListener("change", function () {
             carregarProfissionais(false);
+            atualizarHorarios();
         });
 
         if (campoServico.value) {
             carregarProfissionais(true);
+            atualizarHorarios();
         }
     }
 

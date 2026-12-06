@@ -9,24 +9,28 @@
     <p style="color: red;">{{ erro }}</p>
 {% endif %}
 
-<form method="POST" action="{{ url_for('clientes.editar_cliente', id=cliente.id)}}">
+<form method="POST" action="{{ url_for('clientes.editar_cliente', id=cliente.id)}}" novalidate>
 
     <div>
         <label for="nome">Nome:</label>
         <input type="text" name="nome" id="nome" maxlength="100" value="{{nome if nome is defined else cliente.nome}}" required>
+        <small class="erro-campo" id="erro-nome"></small>
     </div>
 
     <div>
         <label for="telefone">Telefone:</label>
         <input type="text" name="telefone" id="telefone" maxlength="20" value="{{telefone if telefone is defined else cliente.telefone}}" required>
+        <small class="erro-campo" id="erro-telefone"></small>
     </div>
 
     <div>
         <label for="email">E-mail:</label>
         <input type="email" name="email" id="email" maxlength="100" value="{{email if email is defined else (cliente.email or '')}}">
+        <small class="erro-campo" id="erro-email"></small>
     </div>
 
     <button type="submit">Salvar Alterações</button>
     <a href="{{ url_for('clientes.listar_clientes') }}">Cancelar</a>
 </form>
+<script src="{{ url_for('static', filename='js/clientes/validar_clientes.js') }}"></script>
 {%endblock%}

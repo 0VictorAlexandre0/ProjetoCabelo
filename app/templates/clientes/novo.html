@@ -9,21 +9,25 @@
     <p style="color: red;">{{ erro }}</p>
 {% endif %}
 
-<form method="POST" action="{{ url_for('clientes.novo_cliente') }}">
+<form method="POST" action="{{ url_for('clientes.novo_cliente') }}" novalidate>
 
     <div>
         <label for="nome">Nome:</label>
         <input type="text" name="nome" id="nome" maxlength="100" value="{{nome or ''}}" required>
+        <small class="erro-campo" id="erro-nome"></small>
     </div>
 
     <div>
         <label for="telefone">Telefone:</label>
         <input type="text" name="telefone" id="telefone" maxlength="20" value="{{telefone or ''}}" required>
+        <small class="erro-campo" id="erro-telefone"></small>
     </div>
+
 
     <div>
         <label for="email">Email:</label>
         <input type="email" name="email" id="email" maxlength="100" value="{{email or ''}}">
+        <small class="erro-campo" id="erro-email"></small>
     </div>
 
     <button type="submit">Salvar Cliente</button>
@@ -31,4 +35,5 @@
 
 
 </form>
+<script src="{{ url_for('static', filename='js/clientes/validar_clientes.js') }}"></script>
 {% endblock %}

@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", function () {
     const formulario = document.querySelector("form");
     const campoData = document.getElementById("data");
@@ -7,44 +8,49 @@ document.addEventListener("DOMContentLoaded", function () {
     const campoServico = document.getElementById("servicos_id");
     const campoProfissional = document.getElementById("profissionais_id");
 
+    if (!formulario || !campoData || !campoHora) return;
+
     function atualizarHorarios() {
-    const opcaoSelecionada = campoServico.selectedOptions[0];
+        const horarioAtual = campoHora.value;
+        const opcaoSelecionada = campoServico.selectedOptions[0];
 
-    if (!opcaoSelecionada || !opcaoSelecionada.dataset.duracao) {
-        campoHora.innerHTML =
-            '<option value="">Selecione um serviço primeiro</option>';
-        return;
-    }
-
-    const duracao = Number(opcaoSelecionada.dataset.duracao);
-
-    const abertura = 8 * 60;
-    const fechamento = 19 * 60;
-
-    const ultimoHorario = fechamento - duracao;
-
-    campoHora.innerHTML = "";
-
-    for (let minutos = abertura; minutos <= ultimoHorario; minutos += 5) {
-        const hora = String(Math.floor(minutos / 60)).padStart(2, "0");
-        const minuto = String(minutos % 60).padStart(2, "0");
-
-        const horario = `${hora}:${minuto}`;
-
-        const opcao = document.createElement("option");
-        opcao.value = horario;
-        opcao.textContent = horario;
-
-        if (horario === horarioAtual) {
-            opcao.selected = true;
+        if (!opcaoSelecionada || !opcaoSelecionada.dataset.duracao) {
+            campoHora.innerHTML =
+                '<option value="">Selecione um serviço primeiro</option>';
+            return;
         }
 
-        campoHora.appendChild(opcao);
-    }
-}
+        const duracao = Number(opcaoSelecionada.dataset.duracao);
 
-    if (!formulario || !campoData || !campoHora) return;
-    const horarioAtual = campoHora.value;
+        const abertura = 8 * 60;
+        const fechamento = 19 * 60;
+
+        const ultimoHorario = fechamento - duracao;
+
+        campoHora.innerHTML =
+            '<option value="">Selecione um horário</option>';
+
+        for (let minutos = abertura; minutos <= ultimoHorario; minutos += 5) {
+            const hora = String(Math.floor(minutos / 60)).padStart(2, "0");
+            const minuto = String(minutos % 60).padStart(2, "0");
+
+            const horario = `${hora}:${minuto}`;
+
+            const opcao = document.createElement("option");
+            opcao.value = horario;
+            opcao.textContent = horario;
+
+            if (horario === horarioAtual) {
+                opcao.selected = true;
+            }
+
+            campoHora.appendChild(opcao);
+        }
+
+        if (horarioAtual && campoHora.value !== horarioAtual) {
+            campoHora.value = "";
+        }
+    }
 
     if (campoServico && campoProfissional) {
         const profissionalAtual = campoProfissional.value;
@@ -104,7 +110,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function validarAgendamento() {
         if (campoData.closest("fieldset")?.disabled) return true;
-        
+
         const agora = new Date();
         const hoje = new Date();
         hoje.setHours(0, 0, 0, 0);

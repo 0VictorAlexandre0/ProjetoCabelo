@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block titulo %}
@@ -11,7 +12,7 @@ Editar Profissional
 <div class="container mt-4">
     <h2>Editar Profissional</h2>
 
-    <form method="POST" action="{{url_for('profissionais.editar_profissional', id=profissional.id)}}">
+    <form method="POST" action="{{ url_for('profissionais.editar_profissional', id=profissional.id) }}">
 
         <div class="mb-3">
             <label for="nome" class="form-label">Nome:</label>
@@ -21,7 +22,7 @@ Editar Profissional
                 id="nome"
                 class="form-control"
                 maxlength="100"
-                value="{{profissional.nome}}"
+                value="{{ request.form.get('nome', profissional.nome) }}"
                 required
             >
         </div>
@@ -34,7 +35,7 @@ Editar Profissional
                 id="especialidade"
                 class="form-control"
                 maxlength="100"
-                value="{{profissional.especialidade}}"
+                value="{{ request.form.get('especialidade', profissional.especialidade) }}"
                 required
             >
         </div>
@@ -42,12 +43,12 @@ Editar Profissional
         <div class="mb-3">
             <label for="telefone" class="form-label">Telefone:</label>
             <input
-                type="text"
+                type="tel"
                 name="telefone"
                 id="telefone"
                 class="form-control"
                 maxlength="20"
-                value="{{profissional.telefone}}"
+                value="{{ request.form.get('telefone', profissional.telefone) }}"
                 required
             >
         </div>
@@ -70,8 +71,8 @@ Editar Profissional
                         class="form-check-input"
                         type="checkbox"
                         name="servicos"
-                        id="servico_{{servico.id}}"
-                        value="{{servico.id}}"
+                        id="servico_{{ servico.id }}"
+                        value="{{ servico.id }}"
                         {% if request.method == 'POST' %}
                             {% if servico.id|string in request.form.getlist('servicos') %}checked{% endif %}
                         {% elif servico in profissional.servicos %}
@@ -79,8 +80,8 @@ Editar Profissional
                         {% endif %}
                     >
 
-                    <label class="form-check-label" for="servico_{{servico.id}}">
-                        {{servico.nome}}
+                    <label class="form-check-label" for="servico_{{ servico.id }}">
+                        {{ servico.nome }}
                     </label>
                 </div>
                 {% endfor %}
@@ -100,7 +101,7 @@ Editar Profissional
 
         <button type="submit" class="btn btn-primary">Salvar Alterações</button>
 
-        <a href="{{url_for('profissionais.listar_profissionais')}}" class="btn btn-secondary">
+        <a href="{{ url_for('profissionais.listar_profissionais') }}" class="btn btn-secondary">
             Cancelar
         </a>
 

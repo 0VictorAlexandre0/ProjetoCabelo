@@ -8,6 +8,18 @@ import re
 
 clientes = Blueprint("clientes", __name__)
 
+def validar_texto(texto):
+    caracteres_permitidos = " '-()."
+
+    return (
+        bool(texto)
+        and any(caractere.isalpha() for caractere in texto)
+        and all(
+            caractere.isalpha() or caractere in caracteres_permitidos
+            for caractere in texto
+        )
+    )
+
 @clientes.route("/clientes")
 @login_required
 def listar_clientes():
@@ -21,7 +33,7 @@ def listar_clientes():
             Clientes.nome.ilike(f"%{busca}%")
         )
     
-    clientes = consulta.all()
+    clientes = consulta.order_by(Clientes.nome).all()
     
     return render_template(
         "clientes/index.html",
@@ -51,6 +63,15 @@ def novo_cliente():
             return render_template(
                 "clientes/novo.html",
                 erro="O nome deve ter no máximo 100 caracteres.",
+                nome=nome,
+                telefone=telefone,
+                email=email
+            ), 400
+
+        if not validar_texto(nome):
+            return render_template(
+                "clientes/novo.html",
+                erro="O nome contém caracteres inválidos.",
                 nome=nome,
                 telefone=telefone,
                 email=email
@@ -151,6 +172,16 @@ def editar_cliente(id):
                 "clientes/editar.html",
                 cliente=cliente,
                 erro="O nome deve ter no máximo 100 caracteres.",
+                nome=nome,
+                telefone=telefone,
+                email=email
+            ), 400
+
+        if not validar_texto(nome):
+            return render_template(
+                "clientes/editar.html",
+                cliente=cliente,
+                erro="O nome contém caracteres inválidos.",
                 nome=nome,
                 telefone=telefone,
                 email=email

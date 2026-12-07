@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block titulo %}
@@ -11,7 +12,7 @@ Novo Profissional
 <div class="container mt-4">
     <h2>Novo Profissional</h2>
 
-    <form method="POST" action="{{url_for('profissionais.novo_profissional')}}">
+    <form method="POST" action="{{ url_for('profissionais.novo_profissional') }}">
 
         <div class="mb-3">
             <label for="nome" class="form-label">Nome:</label>
@@ -21,7 +22,7 @@ Novo Profissional
                 id="nome"
                 class="form-control"
                 maxlength="100"
-                value="{{request.form.get('nome', '')}}"
+                value="{{ request.form.get('nome', '') }}"
                 required
             >
         </div>
@@ -34,7 +35,7 @@ Novo Profissional
                 id="especialidade"
                 class="form-control"
                 maxlength="100"
-                value="{{request.form.get('especialidade', '')}}"
+                value="{{ request.form.get('especialidade', '') }}"
                 required
             >
         </div>
@@ -42,12 +43,12 @@ Novo Profissional
         <div class="mb-3">
             <label for="telefone" class="form-label">Telefone:</label>
             <input
-                type="text"
+                type="tel"
                 name="telefone"
                 id="telefone"
                 class="form-control"
                 maxlength="20"
-                value="{{request.form.get('telefone', '')}}"
+                value="{{ request.form.get('telefone', '') }}"
                 required
             >
         </div>
@@ -70,13 +71,13 @@ Novo Profissional
                         class="form-check-input"
                         type="checkbox"
                         name="servicos"
-                        id="servico_{{servico.id}}"
-                        value="{{servico.id}}"
+                        id="servico_{{ servico.id }}"
+                        value="{{ servico.id }}"
                         {% if servico.id|string in request.form.getlist('servicos') %}checked{% endif %}
                     >
 
-                    <label class="form-check-label" for="servico_{{servico.id}}">
-                        {{servico.nome}}
+                    <label class="form-check-label" for="servico_{{ servico.id }}">
+                        {{ servico.nome }}
                     </label>
                 </div>
                 {% endfor %}
@@ -96,7 +97,7 @@ Novo Profissional
 
         <button type="submit" class="btn btn-primary">Cadastrar</button>
 
-        <a href="{{url_for('profissionais.listar_profissionais')}}" class="btn btn-secondary">
+        <a href="{{ url_for('profissionais.listar_profissionais') }}" class="btn btn-secondary">
             Cancelar
         </a>
 

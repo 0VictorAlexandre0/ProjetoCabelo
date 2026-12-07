@@ -1,16 +1,29 @@
+
 {% extends "base.html" %}
 
 {% block conteudo %}
+
 <div class="container mt-4">
     <h2>Novo Agendamento</h2>
 
-    <form method="POST">
+    {% if erro %}
+        <div class="alert alert-danger" role="alert">
+            {{ erro }}
+        </div>
+    {% endif %}
+
+    <form method="POST" id="form-novo-agendamento">
+
         <div class="mb-3">
-            <label for="clientes_id" class="form-label">Clientes</label>
+            <label for="clientes_id" class="form-label">Cliente</label>
             <select name="clientes_id" id="clientes_id" class="form-select" required>
                 <option value="">Selecione um cliente</option>
+
                 {% for cliente in clientes %}
-                    <option value="{{cliente.id}}">{{cliente.nome}}</option>
+                    <option value="{{ cliente.id }}"
+                        {% if formulario.get("clientes_id") == cliente.id|string %}selected{% endif %}>
+                        {{ cliente.nome }}
+                    </option>
                 {% endfor %}
             </select>
         </div>
@@ -19,9 +32,12 @@
             <label for="servicos_id" class="form-label">Serviço</label>
             <select name="servicos_id" id="servicos_id" class="form-select" required>
                 <option value="">Selecione um serviço</option>
+
                 {% for servico in servicos %}
-                    <option value="{{servico.id}}" data-duracao="{{servico.duracao}}">
-                        {{servico.nome}} - {{servico.duracao}} min
+                    <option value="{{ servico.id }}"
+                        data-duracao="{{ servico.duracao }}"
+                        {% if formulario.get("servicos_id") == servico.id|string %}selected{% endif %}>
+                        {{ servico.nome }} - {{ servico.duracao }} min
                     </option>
                 {% endfor %}
             </select>
@@ -31,46 +47,72 @@
             <label for="profissionais_id" class="form-label">Profissional</label>
             <select name="profissionais_id" id="profissionais_id" class="form-select" required>
                 <option value="">Selecione um profissional</option>
+
                 {% for profissional in profissionais %}
-                    <option value="{{profissional.id}}">{{profissional.nome}}</option>
+                    <option value="{{ profissional.id }}"
+                        {% if formulario.get("profissionais_id") == profissional.id|string %}selected{% endif %}>
+                        {{ profissional.nome }}
+                    </option>
                 {% endfor %}
             </select>
         </div>
 
-
         <div class="mb-3">
             <label for="data" class="form-label">Data</label>
-            <input type="date" name="data" id="data" class="form-control" min="{{hoje}}" required>
-            <div id="mensagem-data" class="text-danger small mt-1"></div>
+            <input
+                type="date"
+                name="data"
+                id="data"
+                class="form-control"
+                min="{{ hoje }}"
+                value="{{ formulario.get('data', '') }}"
+                required
+            >
+
+            <div id="mensagem-data" class="text-danger small mt-1">
+                {{ erro_data or '' }}
+            </div>
         </div>
 
         <div class="mb-3">
             <label for="hora" class="form-label">Hora</label>
             <select name="hora" id="hora" class="form-select" required>
                 <option value="">Selecione um horário</option>
+
                 {% for minutos in range(480, 1141, 5) %}
                     {% set horario = "%02d:%02d"|format(minutos // 60, minutos % 60) %}
-                    <option value="{{horario}}">{{horario}}</option>
+                    <option value="{{ horario }}"
+                        {% if formulario.get("hora") == horario %}selected{% endif %}>
+                        {{ horario }}
+                    </option>
                 {% endfor %}
             </select>
-            <div id="mensagem-hora" class="text-danger small mt-1"></div>
-        </div>
 
+            <div id="mensagem-hora" class="text-danger small mt-1">
+                {{ erro_hora or '' }}
+            </div>
+        </div>
 
         <div class="mb-3">
             <label for="status" class="form-label">Status</label>
             <select name="status" id="status" class="form-select" required>
                 {% for status in status_agendamentos %}
-                    <option value="{{status.name}}" {% if status.name == "AGENDADO" %}selected{% endif %}>
-                        {{status.value}}
+                    <option value="{{ status.name }}"
+                        {% if formulario.get("status", "AGENDADO") == status.name %}selected{% endif %}>
+                        {{ status.value }}
                     </option>
                 {% endfor %}
             </select>
         </div>
 
-        <button type="submit" class="btn btn-primary">Salvar Agendamento</button>
+        <button type="submit" class="btn btn-primary">
+            Salvar Agendamento
+        </button>
 
-        <a href="{{url_for('agendamentos.listar_agendamentos')}}" class="btn btn-secondary">Cancelar</a>
+        <a href="{{ url_for('agendamentos.listar_agendamentos') }}" class="btn btn-secondary">
+            Cancelar
+        </a>
+
     </form>
 </div>
 

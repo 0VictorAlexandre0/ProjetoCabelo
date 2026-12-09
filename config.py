@@ -4,7 +4,7 @@ class Config:
     
     SECRET_KEY = "chave-secreta-do-projeto"
 
-    "bando de dados usado"
+    "banco de dados usado"
     "postgresql://          adm      :1234   @localhost  /bdprojeto"
     "postgresql://          usuario  :senha  @servidor   /nome_do_banco"
     

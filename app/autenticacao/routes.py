@@ -7,7 +7,9 @@ from app.entidades.agendamentos.model import Agendamentos
 from app.autenticacao.seguranca import verificar_hash_senha
 from flask_login import login_user, login_required, logout_user
 
+
 autenticacao = Blueprint("autenticacao", __name__)
+
 
 @autenticacao.route("/login", methods=["GET", "POST"])
 def login():
@@ -16,19 +18,28 @@ def login():
 
         email = request.form.get("email")
         senha = request.form.get("senha")
-        
+
         administrador = Administrador.query.filter_by(email=email).first()
 
         if not administrador:
-            return "Administrador não encontrado"
-        
+            return render_template(
+                "login.html",
+                erro="Administrador não encontrado",
+                email=email
+            )
+
         if verificar_hash_senha(senha, administrador.senha):
             login_user(administrador)
             return redirect(url_for("autenticacao.dashboard"))
-            
-        return "Senha incorreta"
-    
+
+        return render_template(
+            "login.html",
+            erro="Senha incorreta",
+            email=email
+        )
+
     return render_template("login.html")
+
 
 @autenticacao.route("/dashboard")
 @login_required
@@ -39,11 +50,19 @@ def dashboard():
     total_servicos = Servicos.query.count()
     total_agendamentos = Agendamentos.query.count()
 
-    return render_template("dashboard/index.html", total_clientes=total_clientes, total_profissionais=total_profissionais, total_servicos=total_servicos, total_agendamentos=total_agendamentos)
-    
-    
-@autenticacao.route("/logout")
+    return render_template(
+        "dashboard/index.html",
+        total_clientes=total_clientes,
+        total_profissionais=total_profissionais,
+        total_servicos=total_servicos,
+        total_agendamentos=total_agendamentos
+    )
+
+
+@autenticacao.route("/logout", methods=["POST"])
 @login_required
 def logout():
+
     logout_user()
+
     return render_template("autenticacao/logout.html")

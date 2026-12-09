@@ -9,10 +9,14 @@
 
     <h1>Login</h1>
 
+    {% if erro %}
+        <p>{{ erro }}</p>
+    {% endif %}
+
     <form method="POST" action="/login">
 
         <label for="email">Email:</label>
-        <input type="email" name="email" id="email" required>
+        <input type="email" name="email" id="email" value="{{ email or '' }}" required>
 
         <br><br>
 

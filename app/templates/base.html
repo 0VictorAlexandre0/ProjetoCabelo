@@ -4,28 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    
+
     <title>{% block titulo %}ProjetoCabelo{% endblock %}</title>
 </head>
 <body>
+
     <header>
         <h1>ProjetoCabelo</h1>
     </header>
 
-    <nav>
-        <a href="/dashboard">Dashboard</a>
-        <a href="{{ url_for('clientes.listar_clientes') }}">Clientes</a>
-        <a href="{{url_for('profissionais.listar_profissionais')}}">Profissionais</a>
-        <a href="{{url_for('servicos.listar_servicos')}}">Serviços</a>
-        <a href="{{url_for('agendamentos.listar_agendamentos')}}">Agendamentos</a>
-        <a href="/logout">Sair</a>
-    </nav>
+    {% if current_user.is_authenticated %}
+        <nav>
+            <a href="{{ url_for('autenticacao.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('clientes.listar_clientes') }}">Clientes</a>
+            <a href="{{ url_for('profissionais.listar_profissionais') }}">Profissionais</a>
+            <a href="{{ url_for('servicos.listar_servicos') }}">Serviços</a>
+            <a href="{{ url_for('agendamentos.listar_agendamentos') }}">Agendamentos</a>
+
+            <form method="POST" action="{{ url_for('autenticacao.logout') }}" style="display: inline;">
+                <a href="#" onclick="event.preventDefault(); this.parentElement.submit();">
+                    Sair
+                </a>
+            </form>
+        </nav>
+    {% endif %}
 
     <main>
         {% block conteudo %}
         {% endblock %}
     </main>
-
 
 </body>
 </html>

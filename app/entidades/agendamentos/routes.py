@@ -1,4 +1,4 @@
-
+import re
 from datetime import date, time, datetime, timedelta
 
 from flask import Blueprint, render_template, request, redirect, url_for, jsonify
@@ -97,23 +97,51 @@ def profissionais_por_servico(servico_id):
 @agendamentos.route("/agendamentos")
 @login_required
 def listar_agendamentos():
-    lista = (
+    busca = request.args.get("busca", "").strip()
+    telefone_busca = re.sub(r"\D", "", busca)
+
+    consulta = (
         db.session.query(
             Agendamentos,
             Clientes.nome,
+            Clientes.telefone,
             Profissionais.nome,
             Servicos.nome
         )
         .join(Clientes, Agendamentos.clientes_id == Clientes.id)
         .join(Profissionais, Agendamentos.profissionais_id == Profissionais.id)
         .join(Servicos, Agendamentos.servicos_id == Servicos.id)
+    )
+
+    if busca:
+        filtros = [
+            Clientes.nome.ilike(f"%{busca}%")
+        ]
+
+        if telefone_busca:
+            telefone_sem_formatacao = db.func.regexp_replace(
+                Clientes.telefone,
+                '[^0-9]',
+                '',
+                'g'
+            )
+
+            filtros.append(
+                telefone_sem_formatacao.ilike(f"%{telefone_busca}%")
+            )
+
+        consulta = consulta.filter(db.or_(*filtros))
+
+    lista = (
+        consulta
         .order_by(Agendamentos.data, Agendamentos.hora)
         .all()
     )
 
     return render_template(
         "agendamentos/index.html",
-        agendamentos=lista
+        agendamentos=lista,
+        busca=busca
     )
 
 
@@ -423,7 +451,6 @@ def editar_agendamento(id):
         )
 
     return exibir_formulario()
-
 
 
 @agendamentos.route("/agendamentos/excluir/<int:id>", methods=["GET", "POST"])

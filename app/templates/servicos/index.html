@@ -29,7 +29,6 @@ Serviços
 <table>
     <thead>
         <tr>
-            <th>ID</th>
             <th>Nome</th>
             <th>Duração (minutos)</th>
             <th>Preço (R$)</th>
@@ -40,7 +39,6 @@ Serviços
     <tbody>
         {% for servico in servicos %}
         <tr>
-            <td>{{servico.id}}</td>
             <td>{{servico.nome}}</td>
             <td>{{servico.duracao}}</td>
             <td>{{"%.2f"|format(servico.preco)}}</td>

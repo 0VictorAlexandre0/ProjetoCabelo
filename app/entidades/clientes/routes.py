@@ -86,16 +86,7 @@ def novo_cliente():
                 email=email
             ), 400
 
-        if len(telefone) > 20:
-            return render_template(
-                "clientes/novo.html",
-                erro="O telefone deve ter no máximo 20 caracteres.",
-                nome=nome,
-                telefone=telefone,
-                email=email
-            ), 400
-
-        if not re.fullmatch(r"[0-9()+\-\s]+", telefone):
+        if not re.fullmatch(r"[0-9()\-\s]+", telefone):
             return render_template(
                 "clientes/novo.html",
                 erro="O telefone contém caracteres inválidos.",
@@ -106,10 +97,10 @@ def novo_cliente():
 
         quantidade_digitos = len(re.sub(r"\D", "", telefone))
 
-        if quantidade_digitos < 10:
+        if quantidade_digitos < 10 or quantidade_digitos > 11:
             return render_template(
                 "clientes/novo.html",
-                erro="O telefone deve conter pelo menos 10 números.",
+                erro="O telefone deve conter 10 ou 11 números.",
                 nome=nome,
                 telefone=telefone,
                 email=email
@@ -197,17 +188,7 @@ def editar_cliente(id):
                 email=email
             ), 400
 
-        if len(telefone) > 20:
-            return render_template(
-                "clientes/editar.html",
-                cliente=cliente,
-                erro="O telefone deve ter no máximo 20 caracteres.",
-                nome=nome,
-                telefone=telefone,
-                email=email
-            ), 400
-
-        if not re.fullmatch(r"[0-9()+\-\s]+", telefone):
+        if not re.fullmatch(r"[0-9()\-\s]+", telefone):
             return render_template(
                 "clientes/editar.html",
                 cliente=cliente,
@@ -217,13 +198,14 @@ def editar_cliente(id):
                 email=email
             ), 400
 
+        
         quantidade_digitos = len(re.sub(r"\D", "", telefone))
 
-        if quantidade_digitos < 10:
+        if quantidade_digitos < 10 or quantidade_digitos > 11:
             return render_template(
                 "clientes/editar.html",
                 cliente=cliente,
-                erro="O telefone deve conter pelo menos 10 números.",
+                erro="O telefone deve conter 10 ou 11 números.",
                 nome=nome,
                 telefone=telefone,
                 email=email

@@ -12,6 +12,10 @@ Editar Profissional
 <div class="container mt-4">
     <h2>Editar Profissional</h2>
 
+    {% if erro %}
+        <p class="text-danger">{{ erro }}</p>
+    {% endif %}
+
     <form method="POST" action="{{ url_for('profissionais.editar_profissional', id=profissional.id) }}">
 
         <div class="mb-3">
@@ -47,7 +51,6 @@ Editar Profissional
                 name="telefone"
                 id="telefone"
                 class="form-control"
-                maxlength="20"
                 value="{{ request.form.get('telefone', profissional.telefone) }}"
                 required
             >
@@ -94,10 +97,6 @@ Editar Profissional
 
             <div id="servicos-selecionados" class="mt-2"></div>
         </div>
-
-        {% if erro %}
-            <p class="text-danger">{{ erro }}</p>
-        {% endif %}
 
         <button type="submit" class="btn btn-primary">Salvar Alterações</button>
 

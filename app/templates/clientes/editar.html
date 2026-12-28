@@ -6,7 +6,7 @@
 <h2>Editar Cliente</h2>
 
 {% if erro %}
-    <p style="color: red;">{{ erro }}</p>
+    <p class="text-danger">{{ erro }}</p>
 {% endif %}
 
 <form method="POST" action="{{ url_for('clientes.editar_cliente', id=cliente.id)}}" novalidate>
@@ -19,7 +19,7 @@
 
     <div>
         <label for="telefone">Telefone:</label>
-        <input type="text" name="telefone" id="telefone" maxlength="20" value="{{telefone if telefone is defined else cliente.telefone}}" required>
+        <input type="text" name="telefone" id="telefone" value="{{telefone if telefone is defined else cliente.telefone}}" required>
         <small class="erro-campo" id="erro-telefone"></small>
     </div>
 

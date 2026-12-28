@@ -1,12 +1,13 @@
-
 document.addEventListener("DOMContentLoaded", function () {
     const campoPesquisa = document.getElementById("pesquisar-servico");
+    const telefone = document.getElementById("telefone");
     const itensServicos = document.querySelectorAll(".item-servico");
     const checkboxes = document.querySelectorAll(
         'input[name="servicos"]'
     );
     const quantidade = document.getElementById("quantidade-servicos");
     const selecionados = document.getElementById("servicos-selecionados");
+    const formulario = document.querySelector("form");
 
     function normalizarTexto(texto) {
         return texto
@@ -69,8 +70,73 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function limitarDigitosTelefone() {
+        if (!telefone) {
+            return;
+        }
+
+        const digitos = telefone.value.replace(/\D/g, "");
+
+        if (digitos.length > 11) {
+            let quantidade = 0;
+
+            telefone.value = [...telefone.value].filter(caractere => {
+                if (/\d/.test(caractere)) {
+                    quantidade++;
+                    return quantidade <= 11;
+                }
+
+                return true;
+            }).join("");
+        }
+    }
+
+    function validarTelefone(evento) {
+        if (!telefone) {
+            return;
+        }
+
+        const valor = telefone.value.trim();
+
+        if (valor === "") {
+            telefone.setCustomValidity(
+                "O telefone do profissional é obrigatório."
+            );
+        } else if (!/^[0-9()\-\s]+$/.test(valor)) {
+            telefone.setCustomValidity(
+                "O telefone contém caracteres inválidos."
+            );
+        } else {
+            const quantidadeDigitos = valor.replace(/\D/g, "").length;
+
+            if (quantidadeDigitos < 10 || quantidadeDigitos > 11) {
+                telefone.setCustomValidity(
+                    "O telefone deve conter 10 ou 11 números."
+                );
+            } else {
+                telefone.setCustomValidity("");
+            }
+        }
+
+        if (!telefone.checkValidity()) {
+            evento.preventDefault();
+            telefone.reportValidity();
+        }
+    }
+
     if (campoPesquisa) {
         campoPesquisa.addEventListener("input", pesquisarServicos);
+    }
+
+    if (telefone) {
+        telefone.addEventListener("input", function () {
+            limitarDigitosTelefone();
+            telefone.setCustomValidity("");
+        });
+    }
+
+    if (formulario) {
+        formulario.addEventListener("submit", validarTelefone);
     }
 
     checkboxes.forEach(function (checkbox) {

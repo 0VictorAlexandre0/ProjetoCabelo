@@ -54,16 +54,13 @@ def validar_dados_profissional(dados):
     if not telefone:
         return None, "O telefone do profissional é obrigatório."
 
-    if len(telefone) > 20:
-        return None, "O telefone deve ter no máximo 20 caracteres."
-
-    if not re.fullmatch(r"[0-9()+\-\s]+", telefone):
+    if not re.fullmatch(r"[0-9()\-\s]+", telefone):
         return None, "O telefone contém caracteres inválidos."
 
     quantidade_digitos = len(re.sub(r"\D", "", telefone))
 
-    if quantidade_digitos < 10:
-        return None, "O telefone deve conter pelo menos 10 números."
+    if quantidade_digitos < 10 or quantidade_digitos > 11:
+        return None, "O telefone deve conter 10 ou 11 números."
 
     return {
         "nome": nome,

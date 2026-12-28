@@ -1,6 +1,8 @@
 import re
 from datetime import date, time, datetime, timedelta
 
+from dateutil.relativedelta import relativedelta
+
 from flask import Blueprint, render_template, request, redirect, url_for, jsonify
 from flask_login import login_required
 
@@ -150,6 +152,7 @@ def listar_agendamentos():
 def novo_agendamento():
 
     clientes = Clientes.query.order_by(Clientes.nome).all()
+    data_maxima = date.today() + relativedelta(months=6)
     servicos = Servicos.query.order_by(Servicos.nome).all()
 
     formulario = {}
@@ -180,6 +183,7 @@ def novo_agendamento():
             servicos=servicos,
             status_agendamentos=StatusAgendamento,
             hoje=date.today().isoformat(),
+            data_maxima=data_maxima.isoformat(),
             formulario=formulario,
             erro=erro
         )
@@ -245,6 +249,11 @@ def novo_agendamento():
                 "Não é possível agendar em uma data passada."
             ), 400
 
+        if data_agendamento > data_maxima:
+            return exibir_formulario(
+                "Não é possível agendar com mais de 6 meses de antecedência."
+            ), 400
+
         if datetime.combine(data_agendamento, hora_agendamento) <= datetime.now():
             return exibir_formulario(
                 "Não é possível agendar em um horário que já passou."
@@ -291,6 +300,7 @@ def editar_agendamento(id):
         return "Agendamento não encontrado.", 404
 
     clientes = Clientes.query.order_by(Clientes.nome).all()
+    data_maxima = date.today() + relativedelta(months=6)
     servicos = Servicos.query.order_by(Servicos.nome).all()
 
     formulario = {
@@ -327,6 +337,7 @@ def editar_agendamento(id):
             servicos=servicos,
             status_agendamentos=StatusAgendamento,
             hoje=date.today(),
+            data_maxima=data_maxima.isoformat(),
             agora=datetime.now().strftime("%H:%M"),
             formulario=formulario,
             erro=erro,
@@ -358,7 +369,6 @@ def editar_agendamento(id):
                 erro="Informe um status válido."
             ), 400
 
-        # Agendamentos passados permitem somente a alteração do status.
         if agendamento.data < date.today() or (
             agendamento.data == date.today()
             and datetime.combine(
@@ -415,6 +425,11 @@ def editar_agendamento(id):
         if data_agendamento < date.today():
             return exibir_formulario(
                 erro_data="Não é possível alterar o agendamento para uma data passada."
+            ), 400
+
+        if data_agendamento > data_maxima:
+            return exibir_formulario(
+                erro_data="Não é possível alterar o agendamento para uma data com mais de 6 meses de antecedência."
             ), 400
 
         if datetime.combine(data_agendamento, hora_agendamento) <= datetime.now():

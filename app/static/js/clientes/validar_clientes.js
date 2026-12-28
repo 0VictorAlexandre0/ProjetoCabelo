@@ -14,7 +14,24 @@ function limparErro(campo) {
     erro.textContent = "";
 }
 
-formulario.addEventListener("submit", function(event) {
+telefone.addEventListener("input", function () {
+    const digitos = this.value.replace(/\D/g, "");
+
+    if (digitos.length > 11) {
+        let quantidade = 0;
+
+        this.value = [...this.value].filter(caractere => {
+            if (/\d/.test(caractere)) {
+                quantidade++;
+                return quantidade <= 11;
+            }
+
+            return true;
+        }).join("");
+    }
+});
+
+formulario.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
@@ -24,7 +41,7 @@ formulario.addEventListener("submit", function(event) {
 
     let formularioValido = true;
 
-    
+
     if (nome.value.trim() === "") {
         mostrarErro("nome", "O nome do cliente é obrigatório.");
         formularioValido = false;
@@ -35,25 +52,25 @@ formulario.addEventListener("submit", function(event) {
         formularioValido = false;
     }
 
-    
+
     if (telefone.value.trim() === "") {
         mostrarErro("telefone", "O telefone do cliente é obrigatório.");
         formularioValido = false;
 
-    } else if (telefone.value.trim().length > 20) {
-        mostrarErro("telefone", "O telefone deve ter no máximo 20 caracteres.");
-        formularioValido = false;
-
-    } else if (!/^[0-9()+\-\s]+$/.test(telefone.value.trim())) {
+    } else if (!/^[0-9()\-\s]+$/.test(telefone.value.trim())) {
         mostrarErro("telefone", "O telefone contém caracteres inválidos.");
         formularioValido = false;
 
-    } else if (telefone.value.replace(/\D/g, "").length < 10) {
-        mostrarErro("telefone", "O telefone deve conter pelo menos 10 números.");
-        formularioValido = false;
+    } else {
+        const quantidadeDigitos = telefone.value.replace(/\D/g, "").length;
+
+        if (quantidadeDigitos < 10 || quantidadeDigitos > 11) {
+            mostrarErro("telefone", "O telefone deve conter 10 ou 11 números.");
+            formularioValido = false;
+        }
     }
 
-    
+
     if (email.value.trim().length > 100) {
         mostrarErro("email", "O e-mail deve ter no máximo 100 caracteres.");
         formularioValido = false;
@@ -66,7 +83,7 @@ formulario.addEventListener("submit", function(event) {
         formularioValido = false;
     }
 
-    
+
     if (formularioValido) {
         formulario.submit();
     }

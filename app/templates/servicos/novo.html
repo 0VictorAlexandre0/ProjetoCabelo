@@ -9,6 +9,10 @@ Novo Serviço
 
 <h2>Novo Serviço</h2>
 
+{% if erro %}
+    <p class="text-danger">{{ erro }}</p>
+{% endif %}
+
 <form method="POST" action="{{ url_for('servicos.novo_servico') }}">
 
     <div>
@@ -48,10 +52,6 @@ Novo Serviço
             required
         >
     </div>
-
-    {% if erro %}
-        <p class="text-danger">{{ erro }}</p>
-    {% endif %}
 
     <button type="submit">Cadastrar</button>
 

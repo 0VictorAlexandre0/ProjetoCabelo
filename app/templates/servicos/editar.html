@@ -9,6 +9,10 @@ Editar Serviço
 
 <h2>Editar Serviço</h2>
 
+{% if erro %}
+    <p class="text-danger">{{ erro }}</p>
+{% endif %}
+
 <form method="POST" action="{{ url_for('servicos.editar_servico', id=servico.id) }}">
 
     <div>
@@ -48,10 +52,6 @@ Editar Serviço
             required
         >
     </div>
-
-    {% if erro %}
-        <p class="text-danger">{{ erro }}</p>
-    {% endif %}
 
     <button type="submit">Salvar Alterações</button>
 

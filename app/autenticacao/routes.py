@@ -3,9 +3,10 @@ from app.entidades.clientes.model import Clientes
 from app.entidades.administrador.model import Administrador
 from app.entidades.profissionais.model import Profissionais
 from app.entidades.servicos.model import Servicos
-from app.entidades.agendamentos.model import Agendamentos
+from app.entidades.agendamentos.model import Agendamentos, StatusAgendamento
 from app.autenticacao.seguranca import verificar_hash_senha
 from flask_login import login_user, login_required, logout_user
+from datetime import date
 
 
 autenticacao = Blueprint("autenticacao", __name__)
@@ -50,12 +51,34 @@ def dashboard():
     total_servicos = Servicos.query.count()
     total_agendamentos = Agendamentos.query.count()
 
+    agendamentos_hoje = Agendamentos.query.filter_by(
+        data=date.today(),
+        status=StatusAgendamento.AGENDADO
+    ).count()
+
+    lista_agendamentos_hoje = Agendamentos.query.filter_by(
+        data=date.today(),
+        status=StatusAgendamento.AGENDADO
+    ).join(
+        Clientes, Agendamentos.clientes_id == Clientes.id
+    ).join(
+        Profissionais, Agendamentos.profissionais_id == Profissionais.id
+    ).join(
+        Servicos, Agendamentos.servicos_id == Servicos.id
+    ).order_by(
+        Agendamentos.hora
+    ).all()
+
+    print("ARQUIVO EM EXECUÇÃO:", __file__)
+
     return render_template(
         "dashboard/index.html",
         total_clientes=total_clientes,
         total_profissionais=total_profissionais,
         total_servicos=total_servicos,
-        total_agendamentos=total_agendamentos
+        total_agendamentos=total_agendamentos,
+        agendamentos_hoje=agendamentos_hoje,
+        lista_agendamentos_hoje=lista_agendamentos_hoje
     )
 
 

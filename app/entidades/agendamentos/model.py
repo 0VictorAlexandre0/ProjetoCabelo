@@ -23,3 +23,9 @@ class Agendamentos(db.Model):
     hora = db.Column(db.Time, nullable=False)
 
     status = db.Column(db.Enum(StatusAgendamento), nullable=False)
+
+    cliente = db.relationship("Clientes")
+
+    profissional = db.relationship("Profissionais")
+
+    servico = db.relationship("Servicos")

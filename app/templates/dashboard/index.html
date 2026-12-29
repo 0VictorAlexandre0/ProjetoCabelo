@@ -33,5 +33,41 @@ Dashboard
     </div>
 
 </div>
+ <br>
+<div class="card card-agendamentos-hoje">
+    <h3>Agendamentos para hoje ({{ agendamentos_hoje }})</h3>
+
+    {% if lista_agendamentos_hoje %}
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Horário</th>
+                        <th>Cliente</th>
+                        <th>Serviço</th>
+                        <th>Profissional</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for agendamento in lista_agendamentos_hoje %}
+                        <tr>
+                            <td>{{ agendamento.hora.strftime('%H:%M') }}</td>
+                            <td>{{ agendamento.cliente.nome }}</td>
+                            <td>{{ agendamento.servico.nome }}</td>
+                            <td>{{ agendamento.profissional.nome }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    
+    {% else %}
+        <p>Nenhum agendamento previsto para hoje</p>
+    {% endif %}
+</div>
 
 {% endblock %}

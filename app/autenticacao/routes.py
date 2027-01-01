@@ -6,7 +6,7 @@ from app.entidades.servicos.model import Servicos
 from app.entidades.agendamentos.model import Agendamentos, StatusAgendamento
 from app.autenticacao.seguranca import verificar_hash_senha
 from flask_login import login_user, login_required, logout_user
-from datetime import date
+from datetime import date, datetime
 
 
 autenticacao = Blueprint("autenticacao", __name__)
@@ -50,6 +50,7 @@ def dashboard():
     total_profissionais = Profissionais.query.count()
     total_servicos = Servicos.query.count()
     total_agendamentos = Agendamentos.query.count()
+    hora_atual = datetime.now().time()
 
     agendamentos_hoje = Agendamentos.query.filter_by(
         data=date.today(),
@@ -78,7 +79,8 @@ def dashboard():
         total_servicos=total_servicos,
         total_agendamentos=total_agendamentos,
         agendamentos_hoje=agendamentos_hoje,
-        lista_agendamentos_hoje=lista_agendamentos_hoje
+        lista_agendamentos_hoje=lista_agendamentos_hoje,
+        hora_atual = hora_atual
     )
 
 

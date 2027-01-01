@@ -48,6 +48,7 @@ Dashboard
                         <th>Cliente</th>
                         <th>Serviço</th>
                         <th>Profissional</th>
+                        <th>Situação</th>
                     </tr>
                 </thead>
 
@@ -58,6 +59,13 @@ Dashboard
                             <td>{{ agendamento.cliente.nome }}</td>
                             <td>{{ agendamento.servico.nome }}</td>
                             <td>{{ agendamento.profissional.nome }}</td>
+                            <td>
+                                {% if agendamento.hora < hora_atual %}
+                                    <span class="text-danger">Atrasado</span>
+                                {% else %}
+                                    Agendado
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

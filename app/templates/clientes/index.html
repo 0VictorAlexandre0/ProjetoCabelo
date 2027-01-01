@@ -16,14 +16,14 @@ Clientes
 
 <form method="GET" action="{{ url_for('clientes.listar_clientes')}}">
 
-    <label for="busca">Pesquisar cliente por nome</label>
+    <label for="busca">Pesquisar cliente por nome:</label>
 
     <input type="text" id="busca" name="busca" value="{{busca}}" placeholder="Digite o nome do cliente">
 
     <button type="submit">Pesquisar</button>
 
-    <a href="{{url_for('clientes.listar_clientes')}}">Limpar pesquisa</a>
-    
+    <a href="{{ url_for('clientes.listar_clientes') }}">Limpar pesquisa</a>
+
 </form>
 
 <a href="{{ url_for('clientes.novo_cliente') }}">Novo Cliente</a>
@@ -50,15 +50,15 @@ Clientes
 
             <td>
                 <a href="{{ url_for('clientes.editar_cliente', id=cliente.id) }}">Editar</a>
-                
+
                 <form method="POST"
                     action="{{ url_for('clientes.excluir_cliente', id=cliente.id) }}"
-                    onsubmit="return confirm('Tem certeza de que deseja excluir este cliente?');" 
+                    onsubmit="return confirm('Tem certeza de que deseja excluir este cliente?');"
                     style="display: inline;">
 
-                    <button type="submit">Excluir</button>
+                    <button type="submit" class="botao">Excluir</button>
                 </form>
-            
+
             </td>
         </tr>
 

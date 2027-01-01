@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
-    <title>{% block titulo %}ProjetoCabelo{% endblock %}</title>
+    <title>{% block titulo %}Império Studio{% endblock %}</title>
 </head>
 <body>
 
     <header>
-        <h1>ProjetoCabelo</h1>
+        <div class="identidade-header">
+            <h1>IMPÉRIO</h1>
+            <h2>STUDIO</h2>
+        </div>
     </header>
 
     {% if current_user.is_authenticated %}
@@ -21,8 +24,8 @@
             <a href="{{ url_for('servicos.listar_servicos') }}">Serviços</a>
             <a href="{{ url_for('agendamentos.listar_agendamentos') }}">Agendamentos</a>
 
-            <form method="POST" action="{{ url_for('autenticacao.logout') }}" style="display: inline;">
-                <a href="#" onclick="event.preventDefault(); this.parentElement.submit();">
+            <form method="POST" action="{{ url_for('autenticacao.logout') }}" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja sair do sistema?');">
+                <a href="#" onclick="event.preventDefault(); this.parentElement.requestSubmit();">
                     Sair
                 </a>
             </form>
